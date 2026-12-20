@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-`wt` is a single-crate, zero-dependency Rust CLI (edition 2021, Unix-only) that resolves, creates, switches, removes, and overlays git worktrees under `~/.worktrees/<path-key>/<branch>`. It replaces an earlier shell implementation and pairs with external shell wrappers (via `--cd-file`) so `cd` happens in the caller's shell.
+`wt` is a single-crate, zero-dependency Rust CLI (edition 2021, macOS and Linux) that resolves, creates, switches, removes, and overlays git worktrees under `~/.worktrees/<path-key>/<branch>`. It replaces an earlier shell implementation and pairs with external shell wrappers (via `--cd-file`) so `cd` happens in the caller's shell.
 
 ## Architecture & Data Flow
 
@@ -82,7 +82,7 @@ Release flow: bump `version` in `Cargo.toml`, run `cargo update --workspace`, co
 
 - **Toolchain manager**: `mise` (`mise.toml`) pins `rust = "1.99.1"` (with `llvm-tools` component, currently unused) and `just = "1.59.0"`. No `rust-toolchain.toml` or declared MSRV (`rust-version`) exists; use `mise` so local runs match CI.
 - **Zero external crates**: Keep `Cargo.toml` dependency-free unless there is a compelling reason to change the repo's design; always build and test with `--locked`.
-- **Target platforms**: Unix only — CI tests and release builds cover `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, and `aarch64-unknown-linux-gnu`.
+- **Target platforms**: macOS and Linux (the code uses Unix-only std APIs, so Windows is unsupported). CPU architectures are not an argument or `just` recipe: the target matrix lives in `.github/workflows/release.yml` (release builds) and `.github/workflows/ci.yml` (tests).
 - **Runtime prerequisites**: `git` (always), `zsh` (fallback for `wt shell` and required by `tests/shell.rs`), `fzf` (required only for no-arg picker), and `just` (invoked by `wt verify` and dev workflows).
 
 ## Testing & QA
