@@ -249,6 +249,47 @@ fn switch_accepts_arbitrary_registered_directory() {
 }
 
 #[test]
+fn resolve_prints_arbitrary_registered_directory() {
+    let f = fixture();
+    let branch = "resolve-mismatch";
+    let wrongdir = f.root.join("wrongdir");
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(&f.clone)
+        .args(["worktree", "add", "-q", "-b", branch, wrongdir.to_str().unwrap()])
+        .status()
+        .unwrap();
+
+    let out = wt_cmd(&f.fake_home)
+        .args(["resolve", branch, "--repo", f.clone.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", output_to_string(&out.stderr));
+    assert_eq!(output_to_string(&out.stdout), wrongdir.to_string_lossy());
+}
+
+#[test]
+fn remove_deletes_arbitrary_registered_directory() {
+    let f = fixture();
+    let branch = "remove-mismatch";
+    let wrongdir = f.root.join("wrongdir");
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(&f.clone)
+        .args(["worktree", "add", "-q", "-b", branch, wrongdir.to_str().unwrap()])
+        .status()
+        .unwrap();
+
+    let out = wt_cmd(&f.fake_home)
+        .args(["remove", branch, "--repo", f.clone.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", output_to_string(&out.stderr));
+    assert!(!wrongdir.exists());
+    assert!(!worktree_list_porcelain(&f.clone).contains(&format!("worktree {}", wrongdir.display())));
+}
+
+#[test]
 fn slashed_branch_round_trips_through_resolve_switch_and_remove() {
     let f = fixture();
     let branch = "docs/nested/what-this-convention-adds";
