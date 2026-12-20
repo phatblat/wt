@@ -93,7 +93,7 @@ Run `just deps` to install the pinned toolchain, then `just check`, which runs `
 
 ## Releasing
 
-Set `version` in `Cargo.toml`, run `cargo update --workspace`, commit, then push tag `v<version>`. The release workflow builds every target and publishes `wt-<version>-<target>.tar.gz` and `SHA256SUMS`.
+From a clean main worktree in sync with origin, run `just release <version>` (e.g. `just release 1.2.0`). It refuses versions already published on GitHub releases, sets `version` in `Cargo.toml`, runs `cargo update --workspace` and `just check`, commits, tags `v<version>`, and pushes `main` and the tag. The release workflow then builds every target and publishes `wt-<version>-<target>.tar.gz` and `SHA256SUMS`. Requires `gh` authenticated for the repo.
 
 ## License
 
