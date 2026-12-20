@@ -68,7 +68,7 @@ The wrappers used day to day are [zsh](https://github.com/phatblat/dotfiles/blob
 - `1`: a git or exec failure. `verify` returns `just check`'s exit code, and a failed `git worktree add` returns git's.
 - `2`: usage error, unknown action, or `fzf` missing for the picker.
 - `3`: no worktree registered for the branch.
-- `4`: refused. Causes: `create` on an already-registered branch, a path that is occupied or registered under a mismatched directory, `git fetch` failure, the repository at `$HOME` without `--allow-home`, `remove` of the main worktree or of the worktree you are in, or an overlay destination that exists and is not a symlink.
+- `4`: refused. Causes: `create` on an already-registered branch, a path that is occupied, `git fetch` failure, the repository at `$HOME` without `--allow-home`, `remove` of the main worktree or of the worktree you are in, or an overlay destination that exists and is not a symlink.
 
 ## Environment
 
