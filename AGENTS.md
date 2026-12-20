@@ -48,14 +48,14 @@ There are no `docs/`, `scripts/`, `benches/`, or `examples/` directories; all us
 | --- | --- | --- |
 | Install pinned tools | `just deps` | Runs `mise install` (`just` + `rust`) |
 | Debug build | `just build` | `cargo build --locked` |
-| Release build | `just release` | `cargo build --release --locked` → `target/release/wt` |
+| Release build | `just build-release` | `cargo build --release --locked` → `target/release/wt` |
 | Run full test suite | `just test` / `just check` | `cargo test --locked` (requires `git` and `zsh` on `PATH`) |
 | Run one integration file | `cargo test --locked --test worktree` | Files: `worktree`, `overlay`, `shell`, `version` |
 | Run README usage unit test | `cargo test --locked --bin wt usage_text_matches_the_readme` | Verifies `USAGE` vs `README.md` |
 | Run single test by name | `cargo test --locked slashed_branch` | Append `-- --nocapture` to inspect output |
 | Format / lint (manual) | `cargo fmt` / `cargo clippy` | Not wired into `justfile` or CI |
 
-Release flow: bump `version` in `Cargo.toml`, run `cargo update --workspace`, commit, and push tag `v<version>`. `.github/workflows/release.yml` builds and publishes tarballs + `SHA256SUMS` without running tests.
+Release flow: run `just release <version>` from a clean `main` main worktree (needs `gh` auth). It guards against published versions, bumps `Cargo.toml`/`Cargo.lock`, runs `just check`, commits `build: set version <version>`, creates the annotated tag `v<version>` (`wt <version>`), and atomically pushes `main` and the tag. `.github/workflows/release.yml` builds and publishes tarballs + `SHA256SUMS` without running tests.
 
 ## Code Conventions & Common Patterns
 
