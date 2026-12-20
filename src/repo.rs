@@ -168,38 +168,13 @@ fn parse_worktree_list(root: &Path) -> Result<Vec<WorktreeRecord>, i32> {
 }
 
 /// Finds a worktree already registered for `refs/heads/<branch>` under
-/// `repo_root`. Returns `Ok(None)` when there is none. Exits (returns
-/// `Err(4)` after printing) when a registered worktree's path does not end
-/// in the components `wt_path` would have appended for the branch — a
-/// mismatch is a defect to surface, never to silently adopt.
+/// `repo_root`. Returns `Ok(None)` when there is none.
 pub fn find_registered(repo_root: &Path, branch: &str) -> Result<Option<PathBuf>, i32> {
     let records = parse_worktree_list(repo_root)?;
-    let found = records
+    Ok(records
         .into_iter()
-        .find(|r| r.branch.as_deref() == Some(branch));
-
-    let Some(record) = found else {
-        return Ok(None);
-    };
-
-    if record.path == repo_root {
-        return Ok(Some(record.path));
-    }
-
-    // A slashed branch nests, so the registered path has to end in every
-    // component of the branch, not just its last one.
-    let expected = safe_relative(branch);
-    let tail_matches = !expected.as_os_str().is_empty() && record.path.ends_with(&expected);
-    if !tail_matches {
-        eprintln!(
-            "wt: registered worktree for {branch} has a mismatched directory"
-        );
-        eprintln!("  registered: {}", record.path.display());
-        eprintln!("  expected to end in: /{}", expected.display());
-        return Err(4);
-    }
-
-    Ok(Some(record.path))
+        .find(|r| r.branch.as_deref() == Some(branch))
+        .map(|r| r.path))
 }
 
 /// The first `worktree ` record — git always lists the main worktree first.

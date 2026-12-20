@@ -229,22 +229,64 @@ fn path_derives_path_key_for_repo_under_home() {
 }
 
 #[test]
-fn switch_exits_4_on_mismatched_leaf() {
+fn switch_accepts_arbitrary_registered_directory() {
     let f = fixture();
-    let mismatch_branch = "mismatch-branch";
+    let branch = "mismatch-branch";
     let wrongdir = f.root.join("wrongdir");
     std::process::Command::new("git")
         .arg("-C")
         .arg(&f.clone)
-        .args(["worktree", "add", "-q", "-b", mismatch_branch, wrongdir.to_str().unwrap()])
+        .args(["worktree", "add", "-q", "-b", branch, wrongdir.to_str().unwrap()])
         .status()
         .unwrap();
 
     let out = wt_cmd(&f.fake_home)
-        .args(["switch", mismatch_branch, "--repo", f.clone.to_str().unwrap()])
+        .args(["switch", branch, "--repo", f.clone.to_str().unwrap()])
         .output()
         .unwrap();
-    assert_eq!(out.status.code(), Some(4));
+    assert!(out.status.success(), "{}", output_to_string(&out.stderr));
+    assert_eq!(output_to_string(&out.stdout), wrongdir.to_string_lossy());
+}
+
+#[test]
+fn resolve_prints_arbitrary_registered_directory() {
+    let f = fixture();
+    let branch = "resolve-mismatch";
+    let wrongdir = f.root.join("wrongdir");
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(&f.clone)
+        .args(["worktree", "add", "-q", "-b", branch, wrongdir.to_str().unwrap()])
+        .status()
+        .unwrap();
+
+    let out = wt_cmd(&f.fake_home)
+        .args(["resolve", branch, "--repo", f.clone.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", output_to_string(&out.stderr));
+    assert_eq!(output_to_string(&out.stdout), wrongdir.to_string_lossy());
+}
+
+#[test]
+fn remove_deletes_arbitrary_registered_directory() {
+    let f = fixture();
+    let branch = "remove-mismatch";
+    let wrongdir = f.root.join("wrongdir");
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(&f.clone)
+        .args(["worktree", "add", "-q", "-b", branch, wrongdir.to_str().unwrap()])
+        .status()
+        .unwrap();
+
+    let out = wt_cmd(&f.fake_home)
+        .args(["remove", branch, "--repo", f.clone.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", output_to_string(&out.stderr));
+    assert!(!wrongdir.exists());
+    assert!(!worktree_list_porcelain(&f.clone).contains(&format!("worktree {}", wrongdir.display())));
 }
 
 #[test]
@@ -281,11 +323,9 @@ fn slashed_branch_round_trips_through_resolve_switch_and_remove() {
 }
 
 #[test]
-fn switch_exits_4_when_a_slashed_branch_is_registered_elsewhere() {
+fn switch_accepts_slashed_branch_registered_elsewhere() {
     let f = fixture();
     let branch = "feat/registered-elsewhere";
-    // Same leaf, wrong parent: the suffix check must compare every
-    // component of the branch, not just the last one.
     let wrongdir = f.root.join("wrong/registered-elsewhere");
     fs::create_dir_all(wrongdir.parent().unwrap()).unwrap();
     std::process::Command::new("git")
@@ -299,7 +339,8 @@ fn switch_exits_4_when_a_slashed_branch_is_registered_elsewhere() {
         .args(["switch", branch, "--repo", f.clone.to_str().unwrap()])
         .output()
         .unwrap();
-    assert_eq!(out.status.code(), Some(4));
+    assert!(out.status.success(), "{}", output_to_string(&out.stderr));
+    assert_eq!(output_to_string(&out.stdout), wrongdir.to_string_lossy());
 }
 
 #[test]
