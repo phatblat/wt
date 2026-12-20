@@ -88,7 +88,7 @@ Release flow: bump `version` in `Cargo.toml`, run `cargo update --workspace`, co
 ## Testing & QA
 
 - **Framework**: Built-in `cargo test` only (`#[test]`, `assert!`, `assert_eq!`, `std::process::Command`, `env!("CARGO_BIN_EXE_wt")`). No `assert_cmd`, `tempfile`, `insta`, `nextest`, or coverage tooling is configured.
-- **Suite layout**: 1 unit test in `src/main.rs` plus 26 integration tests across `tests/worktree.rs` (16), `tests/overlay.rs` (6), `tests/shell.rs` (2), and `tests/version.rs` (2).
+- **Suite layout**: 1 unit test in `src/main.rs` plus 28 integration tests across `tests/worktree.rs` (18), `tests/overlay.rs` (6), `tests/shell.rs` (2), and `tests/version.rs` (2).
 - **Test harness (`tests/common/mod.rs`)**:
   - `fixture()` builds an isolated bare remote, seed repo, clone, pushed slashed branch (`ben/dxo-204/codex-attribution`), and empty `fake_home` under a canonicalized temp dir (`wt-test-<pid>-<counter>-<label>`).
   - `init_dotfiles_home(&fake_home)` turns `fake_home` into a git repo to test `--allow-home` and dotfiles paths.
